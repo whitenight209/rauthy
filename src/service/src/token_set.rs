@@ -554,7 +554,11 @@ impl TokenSet {
         let config = RauthyConfig::get();
         let lifetimes = &config.vars.lifetimes;
         let now = Utc::now();
-        let nbf = if config.vars.access.disable_refresh_token_nbf {
+        let nbf = if config
+            .vars
+            .access
+            .allows_immediate_refresh(client.id.as_str())
+        {
             now
         } else {
             lifetimes.refresh_token_nbf(now, access_token_lifetime)
