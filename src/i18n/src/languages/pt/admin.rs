@@ -79,6 +79,8 @@ pub(crate) fn build() -> I18nAdmin<'static> {
             desc_client_uri: "Informações sobre o URI e os contactos deste Client, a mostrar na página de início de sessão.".into(),
             allowed_resources: "Recursos permitidos",
             default_aud: "Audiences predefinidas",
+            immediate_refresh: "Allow immediate token refresh",
+            desc_immediate_refresh: "Enable only for clients that refresh right after sign-in. This removes the early-use protection for newly issued refresh tokens.",
             actor_same_client: "Actor token from this client only",
             desc_allowed_resources: "Resource Indicators (RFC 8707) opcionais que este Client pode pedir. Uma lista vazia rejeita qualquer parâmetro 'resource' com 'invalid_target'.",
             desc_default_aud: "Audiences que são sempre adicionadas aos tokens deste Client, independentemente de qualquer parâmetro 'resource'.",

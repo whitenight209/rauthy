@@ -79,6 +79,8 @@ pub(crate) fn build() -> I18nAdmin<'static> {
             desc_client_uri: "Informatie over de URI en contacten van deze client voor weergave op de loginpagina.".into(),
             allowed_resources: "Toegestane resources",
             default_aud: "Standaard audiences",
+            immediate_refresh: "Allow immediate token refresh",
+            desc_immediate_refresh: "Enable only for clients that refresh right after sign-in. This removes the early-use protection for newly issued refresh tokens.",
             actor_same_client: "Actor token from this client only",
             desc_allowed_resources: "Optionele RFC 8707 resource-indicatoren die deze client mag opvragen. Een lege lijst weigert elke 'resource'-parameter met 'invalid_target'.",
             desc_default_aud: "Audiences die altijd aan de tokens van deze client worden toegevoegd, onafhankelijk van een 'resource'-parameter.",

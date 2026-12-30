@@ -79,6 +79,8 @@ pub(crate) fn build() -> I18nAdmin<'static> {
             desc_client_uri: "Informasjon om URI og kontakter for denne klienten, som vises på innloggingssiden.".into(),
             allowed_resources: "Tillatte ressurser",
             default_aud: "Standard-mottakere (aud)",
+            immediate_refresh: "Allow immediate token refresh",
+            desc_immediate_refresh: "Enable only for clients that refresh right after sign-in. This removes the early-use protection for newly issued refresh tokens.",
             actor_same_client: "Actor token from this client only",
             desc_allowed_resources: "Valgfrie RFC 8707 ressursindikatorer denne klienten kan be om. En tom liste avviser enhver 'resource'-parameter med 'invalid_target'.",
             desc_default_aud: "Mottakere (aud) som alltid legges til i denne klientens tokens, uavhengig av en 'resource'-parameter.",

@@ -66,6 +66,7 @@ pub async fn anti_lockout() -> Result<(), ErrorResponse> {
         allowed_resources: None,
         default_aud: None,
         actor_same_client: false,
+        immediate_refresh: false,
         created_micros: cl.created_micros,
         consent: cl.consent,
     };

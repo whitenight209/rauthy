@@ -288,6 +288,9 @@ pub struct UpdateClientRequest {
     /// this client; any other is rejected.
     #[serde(default)]
     pub actor_same_client: bool,
+    /// Allow newly issued refresh tokens to be used immediately.
+    #[serde(default)]
+    pub immediate_refresh: bool,
     #[validate(nested)]
     pub scim: Option<ScimClientRequestResponse>,
 }
@@ -377,6 +380,9 @@ pub struct ClientResponse {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub default_aud: Option<Vec<String>>,
     pub actor_same_client: bool,
+    /// Allow newly issued refresh tokens to be used immediately.
+    #[serde(default)]
+    pub immediate_refresh: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub consent: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -79,6 +79,8 @@ pub(crate) fn build() -> I18nAdmin<'static> {
             desc_client_uri: "关于此客户端的URI信息和联系方式将显示在 登录页面上。".into(),
             allowed_resources: "允许的资源",
             default_aud: "默认受众 (aud)",
+            immediate_refresh: "Allow immediate token refresh",
+            desc_immediate_refresh: "Enable only for clients that refresh right after sign-in. This removes the early-use protection for newly issued refresh tokens.",
             actor_same_client: "Actor token from this client only",
             desc_allowed_resources: "此客户端可以请求的可选 RFC 8707 资源指示符。空列表将以 'invalid_target' 拒绝任何 'resource' 请求参数。",
             desc_default_aud: "无论是否提供 'resource' 请求参数，始终添加到此客户端令牌中的受众 (aud)。",

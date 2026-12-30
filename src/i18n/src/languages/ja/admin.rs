@@ -79,6 +79,8 @@ pub(crate) fn build() -> I18nAdmin<'static> {
             desc_client_uri: "ログイン画面に表示する、この Client の URI と連絡先の情報。".into(),
             allowed_resources: "許可するリソース",
             default_aud: "既定の Audience",
+            immediate_refresh: "Allow immediate token refresh",
+            desc_immediate_refresh: "Enable only for clients that refresh right after sign-in. This removes the early-use protection for newly issued refresh tokens.",
             actor_same_client: "Actor token from this client only",
             desc_allowed_resources: "この Client が要求できる RFC 8707 の Resource Indicator（任意）。空にすると、「resource」リクエストパラメーターはすべて「invalid_target」で拒否されます。",
             desc_default_aud: "「resource」リクエストパラメーターに関係なく、この Client の Token に常に追加される Audience。",

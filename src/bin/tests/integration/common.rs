@@ -257,6 +257,7 @@ pub async fn create_test_client(setup: &TestClientSetup) -> Result<TestClient, B
             allowed_resources: None,
             default_aud: None,
             actor_same_client: false,
+            immediate_refresh: false,
             scim: None,
             consent: None,
         })
@@ -379,6 +380,7 @@ pub fn update_request(c: ClientResponse) -> UpdateClientRequest {
         default_aud: c.default_aud,
         consent: c.consent,
         actor_same_client: c.actor_same_client,
+        immediate_refresh: c.immediate_refresh,
         scim: None,
     }
 }

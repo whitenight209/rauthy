@@ -88,6 +88,7 @@ export interface UpdateClientRequest {
     consent?: string;
     /// RFC 8693: an `actor_token` in a token exchange must have been issued to this client.
     actor_same_client?: boolean;
+    immediate_refresh?: boolean;
     scim?: ScimClientRequestResponse;
 }
 
@@ -123,6 +124,7 @@ export interface ClientResponse {
     default_aud?: string[];
     consent?: string;
     actor_same_client: boolean;
+    immediate_refresh: boolean;
     scim?: ScimClientRequestResponse;
 }
 

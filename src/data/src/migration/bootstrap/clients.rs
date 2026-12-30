@@ -304,6 +304,7 @@ async fn to_entity(
         allowed_resources: existing.and_then(|e| e.allowed_resources.clone()),
         default_aud: existing.and_then(|e| e.default_aud.clone()),
         actor_same_client: existing.is_some_and(|e| e.actor_same_client),
+        immediate_refresh: existing.is_some_and(|e| e.immediate_refresh),
         created_micros: existing
             .map_or_else(|| Some(Utc::now().timestamp_micros()), |e| e.created_micros),
         consent: existing.and_then(|e| e.consent.clone()),

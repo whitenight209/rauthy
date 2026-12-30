@@ -374,7 +374,6 @@ impl Default for Vars {
                 danger_disable_introspect_auth: false,
                 rfc_8252_enable: false,
                 disable_refresh_token_nbf: false,
-                immediate_refresh_clients: Vec::new(),
                 sec_header_block: true,
                 session_validate_ip: true,
                 password_reset_cookie_binding: false,
@@ -1858,14 +1857,6 @@ impl Vars {
             "DISABLE_REFRESH_TOKEN_NBF",
         ) {
             self.access.disable_refresh_token_nbf = v;
-        }
-        if let Some(v) = t_str_vec(
-            &mut table,
-            "access",
-            "immediate_refresh_clients",
-            "IMMEDIATE_REFRESH_CLIENTS",
-        ) {
-            self.access.immediate_refresh_clients = v;
         }
         if let Some(v) = t_bool(&mut table, "access", "sec_header_block", "SEC_HEADER_BLOCK") {
             self.access.sec_header_block = v;
@@ -5159,23 +5150,12 @@ pub struct VarsDev {
     pub provider_callback_url: Option<String>,
 }
 
-impl VarsAccess {
-    pub fn allows_immediate_refresh(&self, client_id: &str) -> bool {
-        self.disable_refresh_token_nbf
-            || self
-                .immediate_refresh_clients
-                .iter()
-                .any(|id| id == client_id)
-    }
-}
-
 #[derive(Debug)]
 pub struct VarsAccess {
     pub userinfo_strict: bool,
     pub danger_disable_introspect_auth: bool,
     pub rfc_8252_enable: bool,
     pub disable_refresh_token_nbf: bool,
-    pub immediate_refresh_clients: Vec<String>,
     pub sec_header_block: bool,
     pub session_validate_ip: bool,
     pub password_reset_cookie_binding: bool,
@@ -7248,19 +7228,6 @@ default_scopes = ['profile']
         let mut vars = vars_minimally_valid();
         vars.lifetimes.refresh_nbf_skew_percent = 0;
         vars.validate();
-    }
-
-    #[test]
-    fn immediate_refresh_requires_an_exact_client_id() {
-        let mut access = Vars::default().access;
-        assert!(!access.allows_immediate_refresh("vaultwarden"));
-        access.immediate_refresh_clients = vec!["vaultwarden".into()];
-        assert!(access.allows_immediate_refresh("vaultwarden"));
-        for id in ["glance", "Vaultwarden", "vaultwarden-test", "vault", ""] {
-            assert!(!access.allows_immediate_refresh(id));
-        }
-        access.disable_refresh_token_nbf = true;
-        assert!(access.allows_immediate_refresh("glance"));
     }
 
     #[test]

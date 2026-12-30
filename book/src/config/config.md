@@ -102,11 +102,6 @@ order matches their location in the reference config below.
 # overwritten by: DISABLE_REFRESH_TOKEN_NBF
 #disable_refresh_token_nbf = false
 
-# Exact client IDs that require refresh tokens valid at issuance.
-# Keep disable_refresh_token_nbf false for all other clients to retain the delay.
-# Environment override IMMEDIATE_REFRESH_CLIENTS takes one ID per line.
-#immediate_refresh_clients = ["vaultwarden"]
-
 # If set to true, a violation inside the CSRF protection middleware
 # based on Sec-* headers will block invalid requests. Usually you
 # always want this enabled. You may only set it to false during the

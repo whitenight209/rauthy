@@ -79,6 +79,8 @@ pub(crate) fn build() -> I18nAdmin<'static> {
             desc_client_uri: "Údaje o URI tohoto klienta a kontakty, které se ukážou na přihlašovací stránce.".into(),
             allowed_resources: "Povolené zdroje",
             default_aud: "Výchozí příjemci (audience)",
+            immediate_refresh: "Allow immediate token refresh",
+            desc_immediate_refresh: "Enable only for clients that refresh right after sign-in. This removes the early-use protection for newly issued refresh tokens.",
             actor_same_client: "Actor token from this client only",
             desc_allowed_resources: "Volitelné indikátory zdrojů podle RFC 8707, o které smí tento klient žádat. Při prázdném seznamu se každý požadavek s parametrem 'resource' odmítne chybou 'invalid_target'.",
             desc_default_aud: "Příjemci (audience), kteří se do tokenů tohoto klienta přidají vždy, bez ohledu na parametr požadavku 'resource'.",

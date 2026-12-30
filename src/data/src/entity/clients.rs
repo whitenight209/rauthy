@@ -60,8 +60,8 @@ SET name = $1, enabled = $2, confidential = $3, secret = $4, secret_kid = $5, re
     default_scopes = $15, challenge = $16, force_mfa= $17, client_uri = $18, contacts = $19,
     backchannel_logout_uri = $20, restrict_group_prefix = $21, claims = $22,
     claims_at_root = $23, allowed_resources = $24, default_aud = $25, consent = $26,
-    actor_same_client = $27
-WHERE id = $28";
+    actor_same_client = $27, immediate_refresh = $28
+WHERE id = $29";
 
 /// # OIDC Client
 ///
@@ -122,6 +122,8 @@ pub struct Client {
     /// RFC 8693: an `actor_token` in a token exchange must have been issued to this client.
     #[serde(default)]
     pub actor_same_client: bool,
+    #[serde(default)]
+    pub immediate_refresh: bool,
 }
 
 impl Debug for Client {
@@ -649,6 +651,7 @@ SELECT * FROM clients WHERE scopes LIKE $1 OR default_scopes LIKE $1"
                 default_aud,
                 &self.consent,
                 self.actor_same_client,
+                self.immediate_refresh,
                 &self.id
             ),
         ));
@@ -702,6 +705,7 @@ SELECT * FROM clients WHERE scopes LIKE $1 OR default_scopes LIKE $1"
                 &default_aud,
                 &self.consent,
                 &self.actor_same_client,
+                &self.immediate_refresh,
                 &self.id,
             ],
         )
@@ -756,6 +760,7 @@ SELECT * FROM clients WHERE scopes LIKE $1 OR default_scopes LIKE $1"
                         default_aud,
                         &self.consent,
                         self.actor_same_client,
+                        self.immediate_refresh,
                         self.id.clone()
                     ),
                 )
@@ -791,6 +796,7 @@ SELECT * FROM clients WHERE scopes LIKE $1 OR default_scopes LIKE $1"
                     &default_aud,
                     &self.consent,
                     &self.actor_same_client,
+                    &self.immediate_refresh,
                     &self.id,
                 ],
             )
@@ -2145,6 +2151,7 @@ impl Client {
             default_aud,
             consent: self.consent,
             actor_same_client: self.actor_same_client,
+            immediate_refresh: self.immediate_refresh,
             scim: scim.map(|scim| ScimClientRequestResponse {
                 bearer_token: scim.bearer_token,
                 base_uri: scim.base_uri,
@@ -2239,6 +2246,7 @@ impl Client {
             created_micros: None,
             consent: None,
             actor_same_client: false,
+            immediate_refresh: false,
         })
     }
 }
@@ -2285,6 +2293,7 @@ impl Default for Client {
             created_micros: None,
             consent: None,
             actor_same_client: false,
+            immediate_refresh: false,
         }
     }
 }
@@ -2362,6 +2371,7 @@ impl Client {
         self.created_micros = current.created_micros;
         self.consent = current.consent;
         self.actor_same_client = current.actor_same_client;
+        self.immediate_refresh = current.immediate_refresh;
     }
 
     /// RFC 7592 self-update: the client may keep or narrow its grant types, but not add one
@@ -3074,6 +3084,7 @@ VALUES ('j_c1', 'u1', 2), ('j_legacy', 'u1', 2), ('j_c2', 'u1', 2),
             created_micros: None,
             consent: None,
             actor_same_client: false,
+            immediate_refresh: false,
         };
 
         assert_eq!(client.get_access_token_alg().unwrap(), JwkKeyPairAlg::EdDSA);
@@ -3606,6 +3617,7 @@ VALUES ('j_c1', 'u1', 2), ('j_legacy', 'u1', 2), ('j_c2', 'u1', 2),
             created_micros: None,
             consent: None,
             actor_same_client: false,
+            immediate_refresh: false,
         }
     }
 
@@ -3937,6 +3949,7 @@ VALUES ('j_c1', 'u1', 2), ('j_legacy', 'u1', 2), ('j_c2', 'u1', 2),
             created_micros: Some(1),
             consent: Some("https://consent.example.com/api".to_string()),
             actor_same_client: true,
+            immediate_refresh: true,
         }
     }
 
@@ -3993,6 +4006,7 @@ VALUES ('j_c1', 'u1', 2), ('j_legacy', 'u1', 2), ('j_c2', 'u1', 2),
         assert_eq!(new_client.created_micros, current.created_micros);
         assert_eq!(new_client.consent, current.consent);
         assert_eq!(new_client.actor_same_client, current.actor_same_client);
+        assert_eq!(new_client.immediate_refresh, current.immediate_refresh);
         // still public -> the admin's PKCE setting is kept
         assert_eq!(new_client.challenge, current.challenge);
 

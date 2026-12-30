@@ -79,6 +79,8 @@ pub(crate) fn build() -> I18nAdmin<'static> {
             desc_client_uri: "Информация об URI этого клиента и контактах для отображения на странице входа.".into(),
             allowed_resources: "Разрешённые ресурсы",
             default_aud: "Аудитории по умолчанию",
+            immediate_refresh: "Allow immediate token refresh",
+            desc_immediate_refresh: "Enable only for clients that refresh right after sign-in. This removes the early-use protection for newly issued refresh tokens.",
             actor_same_client: "Actor token from this client only",
             desc_allowed_resources: "Необязательные индикаторы ресурсов RFC 8707, которые может запрашивать этот клиент. Пустой список отклоняет любой параметр 'resource' с ошибкой 'invalid_target'.",
             desc_default_aud: "Аудитории, которые всегда добавляются в токены этого клиента, независимо от параметра 'resource'.",

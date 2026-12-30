@@ -64,6 +64,7 @@ fn base_update(flows: Vec<GrantType>) -> UpdateClientRequest {
         default_aud: None,
         consent: None,
         actor_same_client: false,
+        immediate_refresh: false,
         scim: None,
     }
 }
@@ -164,6 +165,7 @@ impl Exchange {
             default_scopes: vec!["openid".to_string(), "email".to_string()],
             access_token_lifetime: 600,
             actor_same_client: enable,
+            immediate_refresh: false,
             ..base_update(flows.to_vec())
         })
         .await

@@ -246,10 +246,10 @@ INSERT INTO clients
 allowed_origins, flows_enabled, access_token_alg, id_token_alg, auth_code_lifetime,
 access_token_lifetime, scopes, default_scopes, challenge, force_mfa, client_uri, contacts,
 backchannel_logout_uri, restrict_group_prefix, claims, claims_at_root, allowed_resources,
-default_aud, created_micros, consent, actor_same_client)
+default_aud, created_micros, consent, actor_same_client, immediate_refresh)
 VALUES
 ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21,
-$22, $23, $24, $25, $26, $27, $28, $29)";
+$22, $23, $24, $25, $26, $27, $28, $29, $30)";
 
     if is_hiqlite() {
         DB::hql().execute(sql_1, params!()).await?;
@@ -287,7 +287,8 @@ $22, $23, $24, $25, $26, $27, $28, $29)";
                         b.default_aud,
                         b.created_micros,
                         b.consent,
-                        b.actor_same_client
+                        b.actor_same_client,
+                        b.immediate_refresh
                     ),
                 )
                 .await?;
@@ -327,6 +328,7 @@ $22, $23, $24, $25, $26, $27, $28, $29)";
                     &b.created_micros,
                     &b.consent,
                     &b.actor_same_client,
+                    &b.immediate_refresh,
                 ],
             )
             .await?;

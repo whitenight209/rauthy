@@ -79,6 +79,8 @@ pub(crate) fn build() -> I18nAdmin<'static> {
             desc_client_uri: "L’URI e i contatti del client compaiono nella pagina di accesso.".into(),
             allowed_resources: "Risorse consentite",
             default_aud: "Destinatari predefiniti",
+            immediate_refresh: "Allow immediate token refresh",
+            desc_immediate_refresh: "Enable only for clients that refresh right after sign-in. This removes the early-use protection for newly issued refresh tokens.",
             actor_same_client: "Token dell’attore emesso per questo client",
             desc_allowed_resources: "Indicatori di risorsa facoltativi definiti da RFC 8707. Con un elenco vuoto, ogni parametro resource viene respinto con invalid_target.",
             desc_default_aud: "Destinatari aggiunti ai token del client a prescindere dal parametro resource.",

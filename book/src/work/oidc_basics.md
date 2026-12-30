@@ -153,6 +153,12 @@ always adds **Default Scopes** to tokens, even if the client omits them from its
 
 See [Custom Scopes and Attributes](custom_scopes_attributes.md) for application-specific data.
 
+When the `refresh_token` flow is enabled, **Token Lifetimes** includes **Allow immediate token
+refresh**. Leave it off unless the client refreshes immediately after login. Turning it on sets the
+refresh token's `nbf` to the issue time, removing early-use protection for this client. Saving
+affects newly issued tokens, including those issued during rotation. Existing tokens keep their
+original validity window. Keep `access.disable_refresh_token_nbf` false to enforce per-client policy.
+
 Under **Token Lifetimes**, **Token Lifetime** sets the validity of access and ID tokens in seconds
 (10–86400). **Auth Code Lifetime** sets how long the client has to redeem a single-use code
 (10–300 seconds).

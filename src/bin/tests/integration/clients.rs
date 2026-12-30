@@ -281,6 +281,7 @@ async fn test_clients() -> Result<(), Box<dyn Error>> {
         default_aud: None,
         consent: None,
         actor_same_client: false,
+        immediate_refresh: true,
         scim: None,
     };
 
@@ -332,6 +333,7 @@ async fn test_clients() -> Result<(), Box<dyn Error>> {
     );
     assert_eq!(unchanged.name, client.name);
     assert!(unchanged.enabled);
+    assert!(!unchanged.immediate_refresh);
 
     let res = http
         .put(&url_id)
@@ -356,6 +358,7 @@ async fn test_clients() -> Result<(), Box<dyn Error>> {
     assert_eq!(client.id_token_alg, JwkKeyPairAlg::RS256);
     assert_eq!(client.auth_code_lifetime, 60);
     assert_eq!(client.access_token_lifetime, 900);
+    assert!(client.immediate_refresh);
     assert!(client.scopes.iter().any(|i| i == "openid"));
     assert!(client.scopes.iter().any(|i| i == "email"));
     assert!(client.default_scopes.iter().any(|i| i == "email"));

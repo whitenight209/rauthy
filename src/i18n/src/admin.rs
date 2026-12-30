@@ -106,6 +106,8 @@ pub struct Clients<'a> {
     pub desc_client_uri: Cow<'a, str>,
     pub allowed_resources: &'a str,
     pub default_aud: &'a str,
+    pub immediate_refresh: &'a str,
+    pub desc_immediate_refresh: &'a str,
     pub actor_same_client: &'a str,
     pub desc_allowed_resources: &'a str,
     pub desc_default_aud: &'a str,

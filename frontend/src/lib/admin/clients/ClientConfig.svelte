@@ -195,6 +195,7 @@
     let jsonClaims = $state(untrack(() => stringifyJsonValue(initialClient.claims) || ''));
     let claimsAtRoot = $state(untrack(() => initialClient.claims_at_root));
     let actorSameClient = $state(untrack(() => initialClient.actor_same_client));
+    let immediateRefresh = $state(untrack(() => initialClient.immediate_refresh));
 
     // SCIM is only in the detail GET, so its baseline comes from that response
     let scimOrig = $state(scimOf(initialClient));
@@ -270,6 +271,7 @@
         jsonClaims = stringifyJsonValue(client.claims) || '';
         claimsAtRoot = client.claims_at_root;
         actorSameClient = client.actor_same_client;
+        immediateRefresh = client.immediate_refresh;
 
         scim = scimOrig;
         scimEnabled = scimEnabledOrig;
@@ -329,6 +331,7 @@
             { value: jsonClaims, original: stringifyJsonValue(client.claims) || '' },
             { value: claimsAtRoot, original: client.claims_at_root },
             { value: actorSameClient, original: client.actor_same_client },
+            { value: immediateRefresh, original: client.immediate_refresh },
             { value: scimEnabled, original: scimEnabledOrig },
             { value: scim, original: scimOrig },
         ];
@@ -408,6 +411,7 @@
             default_aud: defaultAud.length > 0 ? defaultAud : undefined,
             consent: consentMode === consentUrl ? consentSourceUrl.trim() || undefined : undefined,
             actor_same_client: actorSameClient,
+            immediate_refresh: immediateRefresh,
         };
 
         if (flows.authorizationCode) {
@@ -757,6 +761,15 @@
                     />
                 </div>
 
+                {#if flows.refreshToken}
+                    <InputCheckbox
+                        ariaLabel={ta.clients.immediateRefresh}
+                        bind:checked={immediateRefresh}
+                    >
+                        {ta.clients.immediateRefresh}
+                    </InputCheckbox>
+                    <p class="settings-hint">{ta.clients.descImmediateRefresh}</p>
+                {/if}
                 {#if isRefreshStormRisk}
                     <p class="warn">{ta.clients.tokenLifetime.refreshStormWarning}</p>
                 {/if}

@@ -79,6 +79,8 @@ pub(crate) fn build() -> I18nAdmin<'static> {
             desc_client_uri: "로그인 페이지에 표시할 클라이언트 URI 및 연락처에 대한 정보입니다.".into(),
             allowed_resources: "허용된 리소스",
             default_aud: "기본 대상(Audience)",
+            immediate_refresh: "즉시 토큰 갱신 허용",
+            desc_immediate_refresh: "로그인 직후 갱신이 필요한 클라이언트에만 사용하세요. 새로 발급된 갱신 토큰에 조기 사용 차단이 적용되지 않습니다.",
             actor_same_client: "Actor token from this client only",
             desc_allowed_resources: "이 클라이언트가 요청할 수 있는 선택적 RFC 8707 리소스 인디케이터입니다. 목록이 비어 있으면 모든 'resource' 요청 파라미터를 'invalid_target'으로 거부합니다.",
             desc_default_aud: "'resource' 요청 파라미터와 무관하게 이 클라이언트의 토큰에 항상 추가되는 대상(audience)입니다.",

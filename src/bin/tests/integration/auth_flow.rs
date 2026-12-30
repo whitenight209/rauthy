@@ -805,6 +805,7 @@ async fn test_authorization_code_flow() -> Result<(), Box<dyn Error>> {
         default_aud: None,
         consent: None,
         actor_same_client: false,
+        immediate_refresh: false,
         scim: None,
     };
     let url_client = format!("{}/clients/{}", backend_url, CLIENT_ID);

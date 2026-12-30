@@ -75,6 +75,7 @@ async fn admin_update_client(
         allowed_resources: c.allowed_resources,
         default_aud: c.default_aud,
         actor_same_client: c.actor_same_client,
+        immediate_refresh: c.immediate_refresh,
         scim: c.scim,
         consent: c.consent,
     };

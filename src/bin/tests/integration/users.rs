@@ -1825,6 +1825,7 @@ async fn test_user_consent_resource() -> Result<(), Box<dyn Error>> {
         default_aud: None,
         consent: None,
         actor_same_client: false,
+        immediate_refresh: false,
         scim: None,
     };
     let res = client
