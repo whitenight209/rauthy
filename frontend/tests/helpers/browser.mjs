@@ -2,7 +2,7 @@
 // `templates/html`, the compiled bundle from `static/v1`, and a virtual WebAuthn authenticator.
 // Everything the tests assert on is intercepted, so no backend needs to run.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
@@ -73,6 +73,19 @@ export async function serveUi(
             if (request.method() === 'GET') {
                 if (url.pathname === documentPath) {
                     return route.fulfill({ contentType: 'text/html', body: html });
+                }
+                // Production resolves the preload placeholders and serves the generated
+                // translations before the root layout renders. Use the real English bundles.
+                for (const kind of ['common', 'admin']) {
+                    if (url.pathname.startsWith(`/auth/v1/i18n/${kind}/`)) {
+                        const dir = new URL(`../../../src/i18n/static/${kind}/`, import.meta.url);
+                        const file = (await readdir(dir)).find(name => /^en_[a-f0-9]+$/.test(name));
+                        assert.ok(file, 'Run just i18n-prep before UI tests');
+                        return route.fulfill({
+                            contentType: 'application/json',
+                            body: await readFile(new URL(file, dir)),
+                        });
+                    }
                 }
                 if (STATIC_RE.test(url.pathname)) {
                     const rel = url.pathname.slice(BASE_PREFIX_LENGTH);

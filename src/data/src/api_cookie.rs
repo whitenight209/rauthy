@@ -28,7 +28,11 @@ impl ApiCookie {
         V: Into<Cow<'b, str>>,
     {
         let access = &RauthyConfig::get().vars.access;
-        let path = if access.cookie_set_path { "/auth" } else { "/" };
+        let path = if access.cookie_set_path {
+            rauthy_common::constants::AUTH_PATH
+        } else {
+            "/"
+        };
         let (name, secure, path) = match access.cookie_mode {
             CookieMode::Host => (Cow::Owned(format!("__Host-{name}")), true, "/"),
             CookieMode::Secure => (Cow::Owned(format!("__Secure-{name}")), true, path),

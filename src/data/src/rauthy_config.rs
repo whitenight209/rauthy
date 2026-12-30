@@ -13,7 +13,7 @@ use crate::{ListenScheme, UdsPermissions};
 use chrono::{DateTime, Utc};
 use cryptr::EncKeys;
 use hiqlite::NodeConfig;
-use rauthy_common::constants::{CookieMode, DEFAULT_CONFIG_PATH};
+use rauthy_common::constants::{API_PATH, CookieMode, DEFAULT_CONFIG_PATH};
 use rauthy_common::logging::LogLevelAccess;
 use rauthy_common::regex::{RE_LINUX_USERNAME, RE_PREFERRED_USERNAME, RE_RESOURCE};
 use rauthy_error::{ErrorResponse, ErrorResponseType};
@@ -173,7 +173,7 @@ impl RauthyConfig {
             ListenScheme::HttpHttps | ListenScheme::Https | ListenScheme::UnixHttps
         ) || vars.server.proxy_mode;
         let issuer_scheme = if is_https { "https" } else { "http" };
-        let issuer = format!("{issuer_scheme}://{}/auth/v1/", vars.server.pub_url);
+        let issuer = format!("{issuer_scheme}://{}{API_PATH}/", vars.server.pub_url);
 
         let Ok(log_level_access) = LogLevelAccess::from_str(&vars.logging.level_access) else {
             panic!(
@@ -205,7 +205,7 @@ impl RauthyConfig {
             } else {
                 pub_url
             };
-            format!("{scheme}://{pub_url}/auth/v1/providers/callback")
+            format!("{scheme}://{pub_url}{API_PATH}/providers/callback")
         };
         let provider_callback_uri_encoded = provider_callback_uri
             .replace(':', "%3A")

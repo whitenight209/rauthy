@@ -4,6 +4,11 @@ use std::env;
 use std::sync::{LazyLock, OnceLock};
 use std::time::Duration;
 
+/// Public route roots. The path-specific build stages these with the same
+/// prefix as SvelteKit, including literals needed by Actix route attributes.
+pub const AUTH_PATH: &str = "/auth";
+pub const API_PATH: &str = "/auth/v1";
+
 #[derive(Debug, Default, PartialEq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum CookieMode {

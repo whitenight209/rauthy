@@ -32,7 +32,11 @@ impl Display for BrowserId {
 impl BrowserId {
     pub fn new_cookie<'a>() -> Cookie<'a> {
         let access = &RauthyConfig::get().vars.access;
-        let path = if access.cookie_set_path { "/auth" } else { "/" };
+        let path = if access.cookie_set_path {
+            rauthy_common::constants::AUTH_PATH
+        } else {
+            "/"
+        };
         let (name, secure, path) = match access.cookie_mode {
             CookieMode::Host => (COOKIE_NAME_HOST, true, "/"),
             CookieMode::Secure => (COOKIE_NAME_SECURE, true, path),

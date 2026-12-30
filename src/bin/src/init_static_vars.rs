@@ -38,7 +38,7 @@ pub async fn trigger() {
         } else {
             "https"
         };
-        let uri = format!("{scheme}://{}/auth/v1/oidc/token", vars.server.pub_url);
+        let uri = format!("{scheme}://{}{API_PATH}/oidc/token", vars.server.pub_url);
         DPOP_TOKEN_ENDPOINT.set(uri).unwrap();
     }
 

@@ -600,3 +600,16 @@ update:
 
 update-precise package="" version="":
     CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update {{ package }} --precise {{ version }}
+
+# Build the embedded UI and server together for an optional public URL prefix.
+build-mounted prefix="" destination="out/mounted":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    python3 tools/base_path.py "$2" --prefix "$1"
+    cd "$2"
+    just i18n-prep
+    just fido-mds-prep
+    just build-wasm
+    (cd frontend && npm ci)
+    just build-ui
+    cargo build --locked --release -p rauthy --bin rauthy

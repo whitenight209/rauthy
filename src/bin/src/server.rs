@@ -4,7 +4,7 @@ use actix_web::rt::System;
 use actix_web::{App, HttpServer, middleware, web};
 use actix_web_prom::PrometheusMetricsBuilder;
 use prometheus::Registry;
-use rauthy_common::constants::{BUILD_TIME, RAUTHY_VERSION};
+use rauthy_common::constants::{AUTH_PATH, BUILD_TIME, RAUTHY_VERSION};
 use rauthy_common::is_hiqlite;
 use rauthy_common::utils::UseDummyAddress;
 use rauthy_data::database::{Cache, DB};
@@ -587,7 +587,7 @@ fn default_headers() -> middleware::DefaultHeaders {
 }
 
 fn api_services() -> actix_web::Scope {
-    web::scope("/auth")
+    web::scope(AUTH_PATH)
         .service(generic::redirect_v1)
         .service(users::get_user_webid)
         .service(

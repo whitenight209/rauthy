@@ -3,6 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import wasm from 'vite-plugin-wasm';
 // import fs from 'fs';
 
+const apiPath = '/auth/v1';
 const backend = 'http://127.0.0.1:8080';
 
 /** @type {import('vite').UserConfig} */ const config = {
@@ -12,7 +13,7 @@ const backend = 'http://127.0.0.1:8080';
         sveltekit({
             compilerOptions: { runes: true },
             // CAUTION: The order of the arguments is important - paths must come before adapter
-            paths: { base: '/auth/v1' },
+            paths: { base: apiPath },
             adapter: adapter({
                 pages: '../templates/html',
                 assets: '../static/v1',
