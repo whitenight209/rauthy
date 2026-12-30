@@ -2,6 +2,7 @@ use crate::oidc::helpers;
 use actix_web::HttpRequest;
 use actix_web::http::header::{HeaderName, HeaderValue};
 use rauthy_api_types::users::Userinfo;
+use rauthy_data::database::{Cache, DB};
 use rauthy_data::entity::clients::Client;
 use rauthy_data::entity::devices::DeviceEntity;
 use rauthy_data::entity::issued_tokens::IssuedToken;
@@ -144,6 +145,13 @@ pub async fn get_userinfo(
 
     if has_profile {
         userinfo.picture = user.picture_uri();
+        if userinfo.picture.is_none() && claims.azp == "glance" && user.auth_provider_id.is_some() {
+            userinfo.picture = DB::hql()
+                .get(Cache::App, format!("google_avatar:{}", user.id))
+                .await
+                .ok()
+                .flatten();
+        }
     }
 
     if (has_profile || has_addr || has_phone)

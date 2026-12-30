@@ -1889,6 +1889,26 @@ impl AuthProviderIdClaims<'_> {
             UserValues::upsert(user.id.clone(), user_values).await?;
         }
 
+        // Only cache the public avatar from a verified Google login. Never store the ID token.
+        if provider.typ == AuthProviderType::Google
+            && provider.issuer.trim_end_matches('/') == "https://accounts.google.com"
+            && user.email_verified
+            && let Some(bytes) = self.json_bytes
+            && let Ok(json) = serde_json::from_slice::<Value>(bytes)
+            && let Some(picture) = json.get("picture").and_then(Value::as_str)
+            && picture.starts_with("https://lh3.googleusercontent.com/")
+            && picture.len() <= 2048
+        {
+            let _ = DB::hql()
+                .put(
+                    Cache::App,
+                    format!("google_avatar:{}", user.id),
+                    &picture.to_owned(),
+                    Some(86400),
+                )
+                .await;
+        }
+
         Ok((user, provider_mfa_login, new_federated_user))
     }
 }
