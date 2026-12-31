@@ -1,4 +1,4 @@
-import { arrBufToBase64UrlSafe, promiseTimeout } from '#utils/helpers.ts';
+import { arrBufToBase64UrlSafe } from '#utils/helpers.ts';
 import { fetchPost } from '#api/fetch.ts';
 import type {
     WebauthnAdditionalData,
@@ -14,11 +14,95 @@ export interface WebauthnAuthResult {
     data?: WebauthnAdditionalData;
 }
 
+interface PromptControls {
+    signal: AbortSignal;
+    setRetry?: (retry?: () => void, cancel?: () => void) => void;
+}
+
+// A login code is consumed by webauthn_start. Only re-open the browser prompt
+// for an unsubmitted challenge, without extending its original deadline.
+function requestPasskey(
+    options: CredentialRequestOptions,
+    expiresAt: number,
+    controls: PromptControls,
+): Promise<Credential | null> {
+    return new Promise((resolve, reject) => {
+        let current: AbortController | undefined;
+        let retryTimer: ReturnType<typeof setTimeout>;
+        let settled = false;
+        const deadline = setTimeout(cancel, Math.max(0, expiresAt - Date.now()));
+
+        function cleanup() {
+            settled = true;
+            clearTimeout(deadline);
+            clearTimeout(retryTimer);
+            controls.signal.removeEventListener('abort', cancel);
+            controls.setRetry?.();
+            current?.abort();
+        }
+
+        function cancel() {
+            cleanup();
+            reject(new DOMException('Passkey request ended', 'AbortError'));
+        }
+
+        async function prompt() {
+            if (settled) return;
+            if (Date.now() >= expiresAt || controls.signal.aborted) return cancel();
+
+            const previous = current;
+            const controller = new AbortController();
+            current = controller;
+            controls.setRetry?.();
+            clearTimeout(retryTimer);
+            if (previous) {
+                previous.abort();
+                // The extension closes its popout asynchronously. An immediate replacement
+                // can be closed by the preceding request's cleanup.
+                await new Promise(resolve => setTimeout(resolve, 650));
+                if (controller !== current || settled) return;
+            }
+            const remaining = expiresAt - Date.now();
+            if (remaining <= 0) return cancel();
+            if (controls.setRetry) {
+                retryTimer = setTimeout(() => controls.setRetry?.(prompt, cancel), 2000);
+            }
+
+            try {
+                const credential = await navigator.credentials.get({
+                    ...options,
+                    publicKey: { ...options.publicKey!, timeout: remaining },
+                    signal: controller.signal,
+                });
+                if (controller !== current || settled) return;
+                if (Date.now() >= expiresAt) return cancel();
+                cleanup();
+                resolve(credential);
+            } catch (error) {
+                if (controller !== current || settled) return;
+                if (controls.setRetry && Date.now() < expiresAt) {
+                    // A dismissed extension window need not invalidate a login challenge.
+                    clearTimeout(retryTimer);
+                    current = undefined;
+                    controls.setRetry(prompt, cancel);
+                    return;
+                }
+                cleanup();
+                reject(error);
+            }
+        }
+
+        controls.signal.addEventListener('abort', cancel, { once: true });
+        void prompt();
+    });
+}
+
 export async function webauthnAuth(
     purpose: MfaPurpose,
     errorI18nInvalidKey: string,
     errorI18nTimeout: string,
     resetUserId?: string,
+    controls: PromptControls = { signal: new AbortController().signal },
 ): Promise<WebauthnAuthResult> {
     let startUri = '/auth/v1/users/webauthn_start';
     if (purpose === 'PasswordReset') {
@@ -70,7 +154,7 @@ export async function webauthnAuth(
     const expTime = new Date().getTime() + exp;
     let credential: Credential;
     try {
-        const cred = await promiseTimeout(navigator.credentials.get(challenge), exp);
+        const cred = await requestPasskey(challenge, expTime, controls);
         if (cred) {
             credential = cred;
         } else {

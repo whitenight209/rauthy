@@ -1,4 +1,5 @@
 <script lang="ts">
+    import Button from '#lib/button/Button.svelte';
     import Loading from '#lib/Loading.svelte';
     import { webauthnAuth, type WebauthnAuthResult } from '#mfa/webauthn/authentication.ts';
     import { useI18n } from '#state/i18n.svelte.js';
@@ -22,25 +23,71 @@
 
     let webauthnRes: undefined | WebauthnAuthResult = $state();
 
-    onMount(async () => {
-        webauthnRes = await webauthnAuth(
-            purpose,
-            t.authorize.invalidKeyUsed,
-            t.authorize.requestExpired,
-            resetUserId,
-        );
-    });
+    let retry = $state<(() => void) | undefined>();
 
-    $effect(() => {
-        if (webauthnRes) {
-            if (webauthnRes.error) {
-                setTimeout(() => {
-                    onError(webauthnRes?.error || 'Webauthn Error');
-                }, 3000);
+    let cancel = $state<(() => void) | undefined>();
+
+    onMount(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        const login = typeof purpose === 'object' && 'Login' in purpose;
+        let frame = 0;
+        let started = false;
+        let errorTimer: ReturnType<typeof setTimeout>;
+
+        async function start() {
+            if (signal.aborted || started) return;
+            started = true;
+            const result = await webauthnAuth(
+                purpose,
+                t.authorize.invalidKeyUsed,
+                t.authorize.requestExpired,
+                resetUserId,
+                {
+                    signal,
+                    setRetry: login
+                        ? (open, stop) => {
+                              retry = open;
+                              cancel = stop;
+                          }
+                        : undefined,
+                },
+            );
+            if (signal.aborted) return;
+            webauthnRes = result;
+            if (result.error) {
+                errorTimer = setTimeout(() => onError(result.error!), 3000);
             } else {
-                onSuccess(webauthnRes.data);
+                onSuccess(result.data);
             }
         }
+
+        // Give the returning tab a paint opportunity before opening the prompt.
+        function ready() {
+            return document.visibilityState === 'visible' && document.hasFocus();
+        }
+        function schedule() {
+            if (started || !ready()) return;
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                frame = requestAnimationFrame(() => {
+                    if (ready()) void start();
+                });
+            });
+        }
+        if (login) {
+            window.addEventListener('focus', schedule, { signal });
+            document.addEventListener('visibilitychange', schedule, { signal });
+            schedule();
+        } else {
+            void start();
+        }
+
+        return () => {
+            cancelAnimationFrame(frame);
+            clearTimeout(errorTimer);
+            controller.abort();
+        };
     });
 </script>
 
@@ -68,6 +115,12 @@
                         -->
                         {#if !webauthnRes}
                             <Loading />
+                            {#if retry}
+                                <div class="actions">
+                                    <Button onclick={retry}>{t.authorize.usePasskey}</Button>
+                                    <Button level={2} onclick={cancel}>{t.common.cancel}</Button>
+                                </div>
+                            {/if}
                         {/if}
                         <!-- <progress value={progress} max={exp}></progress>-->
                     </div>
@@ -120,6 +173,12 @@
         text-align: center;
         z-index: 99;
         background: hsla(var(--bg) / 0.9);
+    }
+
+    .actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
     }
 
     .contentRow {
